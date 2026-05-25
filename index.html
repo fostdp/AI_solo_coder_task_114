@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>光线折射解谜</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header class="game-header">
+            <h1 id="game-title">光线折射解谜</h1>
+            <div class="game-info">
+                <span id="level-display">关卡: 1/10</span>
+                <span id="timer-display">时间: 00:00</span>
+                <div id="star-display" class="hidden">
+                    <span class="star" id="star-1">★</span>
+                    <span class="star" id="star-2">★</span>
+                    <span class="star" id="star-3">★</span>
+                </div>
+                <button id="reset-btn">重置关卡</button>
+                <button id="editor-mode-btn">关卡编辑</button>
+                <button id="menu-btn">菜单</button>
+            </div>
+        </header>
+        
+        <main class="game-main">
+            <div class="toolbar">
+                <!-- 游戏模式工具栏 -->
+                <div id="game-toolbar">
+                    <div class="tool-item" data-type="mirror" title="平面镜">
+                        <div class="tool-icon">
+                            <svg width="40" height="40" viewBox="0 0 40 40">
+                                <rect x="5" y="15" width="30" height="10" fill="#4CAF50" stroke="#2E7D32" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <span>平面镜</span>
+                        <span class="tool-count" id="count-mirror">0</span>
+                    </div>
+                    <div class="tool-item" data-type="prism" title="三棱镜">
+                        <div class="tool-icon">
+                            <svg width="40" height="40" viewBox="0 0 40 40">
+                                <polygon points="20,5 35,35 5,35" fill="#2196F3" stroke="#1565C0" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <span>三棱镜</span>
+                        <span class="tool-count" id="count-prism">0</span>
+                    </div>
+                    <div class="tool-item" data-type="splitter" title="分束器">
+                        <div class="tool-icon">
+                            <svg width="40" height="40" viewBox="0 0 40 40">
+                                <rect x="5" y="5" width="30" height="30" fill="#FF9800" stroke="#EF6C00" stroke-width="2" transform="rotate(45 20 20)"/>
+                            </svg>
+                        </div>
+                        <span>分束器</span>
+                        <span class="tool-count" id="count-splitter">0</span>
+                    </div>
+                </div>
+                
+                <!-- 编辑器模式工具栏 -->
+                <div id="editor-toolbar" class="hidden">
+                    <div class="editor-section">
+                        <h3>放置元素</h3>
+                        <div class="tool-item editor-tool" data-editor-type="laser" title="设置激光器">
+                            <div class="tool-icon">
+                                <svg width="40" height="40" viewBox="0 0 40 40">
+                                    <rect x="5" y="12" width="25" height="16" fill="#FF5722" stroke="#BF360C" stroke-width="2" rx="3"/>
+                                    <rect x="25" y="17" width="8" height="6" fill="#FF0000"/>
+                                </svg>
+                            </div>
+                            <span>激光器</span>
+                        </div>
+                        <div class="tool-item editor-tool" data-editor-type="target" title="添加目标">
+                            <div class="tool-icon">
+                                <svg width="40" height="40" viewBox="0 0 40 40">
+                                    <circle cx="20" cy="20" r="15" fill="none" stroke="#FF6B6B" stroke-width="3"/>
+                                    <circle cx="20" cy="20" r="6" fill="#FF6B6B"/>
+                                </svg>
+                            </div>
+                            <span>目标</span>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-section">
+                        <h3>可用元件</h3>
+                        <div class="element-setting">
+                            <span class="setting-label">平面镜:</span>
+                            <div class="setting-controls">
+                                <button class="count-btn" data-elem="mirror" data-op="minus">-</button>
+                                <span class="count-value" id="editor-mirror-count">0</span>
+                                <button class="count-btn" data-elem="mirror" data-op="plus">+</button>
+                            </div>
+                        </div>
+                        <div class="element-setting">
+                            <span class="setting-label">三棱镜:</span>
+                            <div class="setting-controls">
+                                <button class="count-btn" data-elem="prism" data-op="minus">-</button>
+                                <span class="count-value" id="editor-prism-count">0</span>
+                                <button class="count-btn" data-elem="prism" data-op="plus">+</button>
+                            </div>
+                        </div>
+                        <div class="element-setting">
+                            <span class="setting-label">分束器:</span>
+                            <div class="setting-controls">
+                                <button class="count-btn" data-elem="splitter" data-op="minus">-</button>
+                                <span class="count-value" id="editor-splitter-count">0</span>
+                                <button class="count-btn" data-elem="splitter" data-op="plus">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-section">
+                        <h3>关卡设置</h3>
+                        <div class="name-input">
+                            <label>关卡名称:</label>
+                            <input type="text" id="editor-level-name" placeholder="输入关卡名称" maxlength="20"/>
+                        </div>
+                        <div class="name-input">
+                            <label>作者:</label>
+                            <input type="text" id="editor-author" placeholder="你的名字" maxlength="10"/>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-actions">
+                        <button id="test-level-btn" class="editor-btn primary">测试关卡</button>
+                        <button id="save-level-btn" class="editor-btn success">保存关卡</button>
+                        <button id="clear-editor-btn" class="editor-btn danger">清空</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-canvas">
+                <svg id="game-svg" width="800" height="600" viewBox="0 0 800 600">
+                    <defs>
+                        <marker id="laser-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                            <path d="M 0 0 L 10 5 L 0 10 z" fill="#FF0000" />
+                        </marker>
+                        
+                        <linearGradient id="laser-gradient-red" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#FF0000;stop-opacity:0.3" />
+                            <stop offset="30%" style="stop-color:#FF3333;stop-opacity:0.7" />
+                            <stop offset="60%" style="stop-color:#FF0000;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#FF6666;stop-opacity:1" />
+                        </linearGradient>
+                        
+                        <linearGradient id="laser-gradient-orange" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#FF6600;stop-opacity:0.3" />
+                            <stop offset="30%" style="stop-color:#FF8833;stop-opacity:0.7" />
+                            <stop offset="60%" style="stop-color:#FF6600;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#FFAA66;stop-opacity:1" />
+                        </linearGradient>
+                        
+                        <linearGradient id="laser-gradient-pink" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" style="stop-color:#FF6699;stop-opacity:0.3" />
+                            <stop offset="30%" style="stop-color:#FF99AA;stop-opacity:0.7" />
+                            <stop offset="60%" style="stop-color:#FF6699;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#FFAACC;stop-opacity:1" />
+                        </linearGradient>
+                        
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        
+                        <filter id="glow-strong">
+                            <feGaussianBlur stdDeviation="6" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    <rect x="0" y="0" width="800" height="600" fill="#1a1a2e" stroke="#4a4a6a" stroke-width="2"/>
+                    <g id="grid-lines" opacity="0.15"></g>
+                    <g id="light-rays"></g>
+                    <g id="optical-elements"></g>
+                    <g id="laser-source"></g>
+                    <g id="targets"></g>
+                </svg>
+            </div>
+        </main>
+        
+        <div id="level-menu" class="modal hidden">
+            <div class="modal-content large-modal">
+                <div class="modal-tabs">
+                    <button class="tab-btn active" data-tab="official">官方关卡</button>
+                    <button class="tab-btn" data-tab="custom">玩家关卡</button>
+                </div>
+                <div id="tab-official" class="tab-content">
+                    <h2>官方关卡</h2>
+                    <div class="level-grid" id="official-level-grid">
+                        <!-- 关卡按钮将通过JS动态生成 -->
+                    </div>
+                </div>
+                <div id="tab-custom" class="tab-content hidden">
+                    <h2>玩家关卡</h2>
+                    <div class="level-grid" id="custom-level-grid">
+                        <!-- 自定义关卡按钮将通过JS动态生成 -->
+                    </div>
+                    <p id="no-custom-levels" class="empty-message">还没有自定义关卡，去编辑器创建一个吧！</p>
+                </div>
+                <button id="close-menu-btn">关闭</button>
+            </div>
+        </div>
+        
+        <div id="victory-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>关卡完成！</h2>
+                <div id="victory-stars" class="star-rating">
+                    <span class="star" id="v-star-1">★</span>
+                    <span class="star" id="v-star-2">★</span>
+                    <span class="star" id="v-star-3">★</span>
+                </div>
+                <p id="victory-score">得分: 0</p>
+                <p id="victory-time">用时: 00:00</p>
+                <p id="victory-best-time">最佳时间: --:--</p>
+                <div class="rating-info">
+                    <p id="rating-details">评价说明</p>
+                </div>
+                <div class="victory-buttons">
+                    <button id="next-level-btn">下一关</button>
+                    <button id="replay-btn">重玩</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="save-success-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2>🎉 关卡保存成功！</h2>
+                <p id="save-level-name">关卡名称</p>
+                <p>可以在"玩家关卡"中找到并挑战</p>
+                <div class="victory-buttons">
+                    <button id="play-saved-btn">立即挑战</button>
+                    <button id="continue-edit-btn">继续编辑</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
